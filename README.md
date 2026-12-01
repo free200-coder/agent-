@@ -36,51 +36,7 @@ Agent 的本质就是一段**“搬运代码”**，核心逻辑如下：
 
 `messages` 是 Agent 的“记忆载体”，本质上是一个**对象数组（List[Dict]）**，用中括号 `[]` 保序，用大括号 `{}` 描述细节。
 
-```markdown
-# Chat Completion Tool Call 示例
 
-以下是一个包含工具调用（Tool Call）的 Chat Completions 响应示例，可用于记录模型请求调用 `get_current_weather` 函数的返回结构。
-
-```json
-{
-  "id": "chatcmpl-abc123",
-  "object": "chat.completion",
-  "created": 1699896916,
-  "model": "gpt-5.6-terra",
-  "choices": [
-    {
-      "index": 0,
-      "message": {
-        "role": "assistant",
-        "content": null,
-        "tool_calls": [
-          {
-            "id": "call_abc123",
-            "type": "function",
-            "function": {
-              "name": "get_current_weather",
-              "arguments": "{\n\"location\": \"Boston, MA\"\n}"
-            }
-          }
-        ]
-      },
-      "logprobs": null,
-      "finish_reason": "tool_calls"
-    }
-  ],
-  "usage": {
-    "prompt_tokens": 82,
-    "completion_tokens": 17,
-    "total_tokens": 99,
-    "completion_tokens_details": {
-      "reasoning_tokens": 0,
-      "accepted_prediction_tokens": 0,
-      "rejected_prediction_tokens": 0
-    }
-  }
-}
-```
-```
 
 ### 四种角色（Role）
 - **`system`**：定人设、全局规则。
