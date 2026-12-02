@@ -93,3 +93,71 @@ while turn < max_turns:
             "name": name,
             "content": result
         })
+
+太棒了！把每天的学习成果沉淀成 Markdown 文档，是打造个人技术品牌最有效的方式。
+
+我已经为你整理了一份**结构清晰、专业感拉满**的 `README.md` 模板。你只需要在 GitHub 仓库里新建一个 `Day04-ReAct-Multi-Tools.md`（或者直接覆盖主 README），把下面的内容全部复制进去即可。
+
+---
+
+```markdown
+# 🤖 Day 04: 原生 Agent 进阶 —— ReAct 模式与多工具协作
+
+> **学习核心**：脱离 LangChain 框架，纯手写原生 Python 代码，实现 Agent 的任务规划（Planning）与多工具协同调用。
+
+## 🎯 1. 核心概念解析
+
+### 什么是 ReAct 模式？
+**ReAct = Reasoning（推理） + Acting（行动）**。
+传统的 AI 是一问一答，而 ReAct 模式让大模型像一个真正的打工人，进入 **“思考 -> 行动 -> 观察结果 -> 继续思考”** 的闭环。它会先输出思考过程（Thought），再决定调用哪个外部工具（Action），拿到结果后再决定下一步。
+
+### 任务拆解 (Task Decomposition)
+当面对复杂指令（如：“查笔记并计算剩余学习时间”）时，Agent 能够：
+1. **并行拆解**：同时调用多个不相关的工具（如：查时间 + 搜笔记）。
+2. **串行拆解**：将上一个工具的输出，作为下一个工具的输入（如：查到当前时间后，再调用计算器算时间差）。
+
+---
+
+## 🛠️ 2. 纯原生 Python 架构实现
+
+本次实战彻底抛弃了框架封装，手写了 Agent 的四大核心模块：
+
+1. **Python 原生函数**：定义了 `calculate`、`get_weather`、`get_current_time`、`search_notes` 四个工具。
+2. **手写 JSON Schema**：为每个工具编写 `tools_schema`，清晰定义了 `name`、`description` 以及 `parameters`（类型与必填项）。
+3. **字典映射分发 (Tool Dispatch)**：使用 `tools_map = {"name": func}`，利用哈希表实现 \(O(1)\) 极速查找与执行。
+4. **死循环与异常兜底**：通过 `while turn < max_turns` 控制循环次数，并使用 `try...except` 捕获工具报错，将错误信息作为 `ToolMessage` 返回给大模型自我修复。
+
+```python
+# 核心工具注册表（字典映射）
+tools_map = {
+    "calculate": calculate,
+    "get_weather": get_weather,
+    "get_current_time": get_current_time,
+    "search_notes": search_notes,
+}
+```
+
+---
+
+## 🚨 3. 踩坑与避坑指南（血泪史）
+
+今天在纯手写代码时，踩中了几个极其致命的坑，特此记录：
+- ❌ **拼写错误**：把 `user` 拼成 `uesr`，把 `tool_calls` 漏掉 `s` 写成 `tools_call`，把 `description` 写成 `decriptions`。导致大模型完全不响应或找不到工具。
+- ❌ **模型名称错误**：填错模型名（`deepseek-flash`），导致请求报 404。
+- ❌ **缩进致命伤**：`try...except` 以及 `messages.append` 没有缩进在 `for tool_call in msg.tool_calls:` 循环内部，导致多工具执行时逻辑全乱。
+- ✅ **避坑心法**：多看终端的红字报错（Python 会提示 `Did you mean...`），多利用 PyCharm 的自动补全，多打印日志看程序执行到哪一步。
+
+---
+
+## 🚀 4. 终极运行效果展示
+
+**用户输入**：
+> “帮我搜索关于 Agent 的笔记，并计算从现在开始，到今晚 22:00 我还能学习多少个小时？”
+
+**Agent 执行过程（ReAct 推理）**：
+1. **第一轮**：大模型决定并行调用 `2` 个工具（查时间、搜笔记）。
+2. **第二轮**：拿到当前时间 `16:57` 后，主动调用 `1` 个工具（计算器），算出距离 22:00 的时间差。
+3. **第三轮**：发现时间充裕，又结合笔记内容调用 `1` 个工具，帮你分配了“1小时梳理+2小时动手”的详细课表。
+4. **最终输出**：给出了一份极其贴心、排版优美的学习建议。
+
+---
